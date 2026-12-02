@@ -1,4 +1,4 @@
-const CACHE_NAME = "selahset-pwa-v3";
+const CACHE_NAME = "selahset-cache-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add("./")));
@@ -9,7 +9,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((names) => Promise.all(
       names.filter((name) =>
-        (name.startsWith("cantus-pwa-") || name.startsWith("selahset-pwa-")) && name !== CACHE_NAME
+        (name.startsWith("cantus-pwa-") ||
+          name.startsWith("selahset-pwa-") ||
+          name.startsWith("selahset-cache-")) && name !== CACHE_NAME
       )
         .map((name) => caches.delete(name))
     )).then(() => self.clients.claim())
@@ -22,9 +24,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then((response) => {
-      if (response.ok) void caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-      return response;
+    event.respondWith(fetch(request).then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
+        const responseClone = networkResponse.clone();
+        void caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+      }
+      return networkResponse;
     }).catch(async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request) ?? await cache.match("./");
@@ -38,8 +43,11 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
     if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
+      const responseClone = networkResponse.clone();
+      await cache.put(request, responseClone);
+    }
+    return networkResponse;
   })());
 });
