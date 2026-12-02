@@ -1,4 +1,4 @@
-const CACHE_NAME = "cantus-pwa-v2";
+const CACHE_NAME = "selahset-pwa-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add("./")));
@@ -8,7 +8,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((names) => Promise.all(
-      names.filter((name) => name.startsWith("cantus-pwa-") && name !== CACHE_NAME)
+      names.filter((name) =>
+        (name.startsWith("cantus-pwa-") || name.startsWith("selahset-pwa-")) && name !== CACHE_NAME
+      )
         .map((name) => caches.delete(name))
     )).then(() => self.clients.claim())
   );
@@ -26,7 +28,7 @@ self.addEventListener("fetch", (event) => {
     }).catch(async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request) ?? await cache.match("./");
-      if (!cached) throw new Error("O CANTUS não está disponível offline.");
+      if (!cached) throw new Error("O SelahSet não está disponível offline.");
       return cached;
     }));
     return;

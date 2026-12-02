@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MainNavigation, type AppSection } from "./components/layout/MainNavigation";
+import { SplashScreen } from "./components/brand/SplashScreen";
+import { SelahSetLogo } from "./components/brand/SelahSetLogo";
 import { SongEditorModal } from "./components/ministry/SongEditorModal";
 import { SongDetailPage } from "./pages/SongDetailPage";
 import { ServicePlansPage } from "./pages/ministry/ServicePlansPage";
@@ -29,7 +31,7 @@ function readFavorites(): Set<number> {
     }
     return new Set(values as number[]);
   } catch (error) {
-    console.error("Não foi possível ler os favoritos do CANTUS.", error);
+    console.error("Não foi possível ler os favoritos do SelahSet.", error);
     return new Set();
   }
 }
@@ -57,14 +59,22 @@ function App() {
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [serviceSchedulePlanId, setServiceSchedulePlanId] = useState<string | null>(null);
+  const [songsLoaded, setSongsLoaded] = useState(false);
+  const [splashElapsed, setSplashElapsed] = useState(false);
 
   useEffect(() => {
     let active = true;
     songRepository.getAllSongs().then((items) => {
-      if (active) setSongs(items);
+      if (active) {
+        setSongs(items);
+        setSongsLoaded(true);
+      }
     }).catch((error: unknown) => {
       console.error("Não foi possível carregar o hinário.", error);
-      if (active) setMessage("Não foi possível carregar as músicas locais. Verifique o armazenamento do navegador e atualize a página.");
+      if (active) {
+        setMessage("Não foi possível carregar as músicas locais. Verifique o armazenamento do navegador e atualize a página.");
+        setSongsLoaded(true);
+      }
     });
     function syncSongFromHash() {
       const match = window.location.hash.match(/^#\/musica\/(\d+)$/);
@@ -88,6 +98,11 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const timeout = window.setTimeout(() => setSplashElapsed(true), 800);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       "content",
@@ -96,7 +111,7 @@ function App() {
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch (error) {
-      console.error("Não foi possível salvar o tema do CANTUS.", error);
+      console.error("Não foi possível salvar o tema do SelahSet.", error);
     }
   }, [theme]);
 
@@ -204,7 +219,7 @@ function App() {
       const choice = await installPrompt.userChoice;
       if (choice?.outcome === "accepted") setInstallPrompt(null);
     } catch (error) {
-      console.error("Não foi possível iniciar a instalação do CANTUS.", error);
+      console.error("Não foi possível iniciar a instalação do SelahSet.", error);
       setMessage("Não foi possível iniciar a instalação. Tente novamente pelo menu do navegador.");
     }
   }
@@ -284,7 +299,7 @@ function App() {
       ) : (
         <SchedulesPage initialServicePlanId={serviceSchedulePlanId} />
       )}
-      <footer className="app-footer">CANTUS <span>·</span> Hinário digital</footer>
+      <footer className="app-footer">SelahSet <span>·</span> Hinário digital</footer>
       {editingSong && canManage && <SongEditorModal song={editingSong} onClose={() => setEditingSong(null)} onSave={saveSong} />}
       {showInstallHelp && !installPrompt && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
@@ -293,7 +308,8 @@ function App() {
           <section className="install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
             <button type="button" className="icon-button" onClick={() => setShowInstallHelp(false)} aria-label="Fechar instruções">×</button>
             <span className="placeholder-icon" aria-hidden="true">↓</span>
-            <h2 id="install-help-title">Instale o CANTUS</h2>
+            <div className="install-brand"><SelahSetLogo variant="large" /></div>
+            <h2 id="install-help-title">Instale o SelahSet</h2>
             <p>Adicione o hinário à tela inicial para abrir como um aplicativo e usar mesmo sem internet.</p>
             <ol>
               <li>Toque em <strong>Compartilhar</strong> no Safari.</li>
@@ -303,6 +319,7 @@ function App() {
           </section>
         </div>
       )}
+      {(!songsLoaded || !splashElapsed) && <SplashScreen />}
     </div>
   );
 }

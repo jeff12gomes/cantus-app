@@ -100,7 +100,7 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem("cantus_app_mode", nextMode);
       } catch (error) {
-        console.error("Não foi possível salvar o modo do CANTUS.", error);
+        console.error("Não foi possível salvar o modo do SelahSet.", error);
       }
       setModeState(nextMode);
     },

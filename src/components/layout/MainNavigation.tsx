@@ -1,4 +1,5 @@
 import { useAppMode, type AppMode } from "../../contexts/AppModeContext";
+import { SelahSetLogo } from "../brand/SelahSetLogo";
 
 export type AppSection = "songs" | "favorites" | "repertoire" | "scales" | "collection";
 
@@ -33,9 +34,8 @@ export function MainNavigation({ section, onNavigate }: MainNavigationProps) {
         <a className="app-brand" href="#/" onClick={(event) => {
           event.preventDefault();
           onNavigate(mode === "public" ? "songs" : "repertoire");
-        }} aria-label="CANTUS início">
-          <span className="app-brand-mark">C</span>
-          <span>CANTUS</span>
+        }} aria-label="SelahSet — início">
+          <SelahSetLogo />
         </a>
         <div className="app-header-actions">
           <label className="header-select-label">

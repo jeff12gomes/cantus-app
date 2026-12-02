@@ -589,7 +589,7 @@ function SongPickerModal({
       if (event.target === event.currentTarget) onClose();
     }}>
       <form className="service-modal service-song-picker" onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="song-picker-title">
-        <div className="editor-header"><div><p className="eyebrow">ACERVO CANTUS</p><h2 id="song-picker-title">Adicionar música</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">×</button></div>
+        <div className="editor-header"><div><p className="eyebrow">ACERVO SELAHSET</p><h2 id="song-picker-title">Adicionar música</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">×</button></div>
         <label className="search-field"><span aria-hidden="true">⌕</span><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por número ou título" aria-label="Buscar músicas do acervo" /></label>
         <div className="service-song-results" role="listbox" aria-label="Resultados de músicas">
           {matches.map((song) => (
