@@ -1,16 +1,26 @@
-# cantus-app
-Aplicativo digital de hinário para celular (Android e iPhone) com 516 hinos e cânticos, letras, busca por assunto, cifras e repertório de culto.
+# CANTUS
+Hinário digital e plataforma de gestão de ministérios de louvor, responsivo para Android, iPhone e desktop.
 
-## Executar
-
-Sirva a pasta do projeto por HTTP para que o navegador possa carregar `data/hinario.json`. Por exemplo, com Python:
+## Executar em desenvolvimento
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Depois, abra `http://localhost:8000`. A tela inicial permite buscar por número, título ou letra, filtrar por tipo e assunto e salvar favoritos no navegador. Ao selecionar uma música, a rota `#/musica/<numero>` abre sua letra, metadados e controles de tamanho de fonte. Favoritos, preferência de fonte e tema (Claro, Escuro ou Alto contraste) são salvos no navegador.
+## Build e pré-visualização
 
-## Instalação e uso offline
+```sh
+npm run build
+npm run preview
+```
 
-O app inclui um manifesto e service worker que armazenam a interface, os ícones e `data/hinario.json` no primeiro acesso. Para produção, publique o conteúdo do repositório no caminho `/cantus-app/` de um site HTTPS (o manifesto usa esse caminho como `start_url` e `scope`). Em desenvolvimento, `localhost` também permite testar a instalação. No Android/Chrome, use **Instalar App** quando o navegador oferecer a instalação. No iPhone/iPad, abra no Safari e use **Compartilhar → Adicionar à Tela de Início**. Depois que o primeiro carregamento e o cache do service worker terminarem, o hinário pode ser aberto sem conexão.
+## Hinário e dados locais
+
+Os 516 registros de `data/hinario.json` são importados sem alterar o esquema de origem. O repositório assíncrono `ISongRepository` usa atualmente `LocalStorageSongRepository`; edições, músicas novas e arranjos são mesclados por número e guardados em `cantus_custom_songs_v2`. Favoritos, perfil de demonstração e tema também permanecem no dispositivo.
+
+O leitor público contém busca por título/número/letra, filtros por tipo e assunto, favoritos, metadados e modo de leitura. A Área do Ministério oferece acervo editável, cifra ChordPro com transposição em semitons, metadados de arranjo e modo palco. Repertório/cultos e escalas estão estruturados como áreas de próxima etapa. O seletor de perfil Líder/Admin habilita a edição; Membro mantém o acervo somente para consulta.
+
+## PWA
+
+O manifesto e service worker permanecem ativos para instalação e cache offline. Publique o conteúdo de `dist/` em HTTPS. Em desenvolvimento, `localhost` permite testar a instalação; no iOS, use **Compartilhar → Adicionar à Tela de Início**.

@@ -1,7 +1,7 @@
 {
-  "name": "CANTUS - Hinário",
+  "name": "CANTUS - Hinário e Ministério",
   "short_name": "CANTUS",
-  "description": "Hinário digital com 516 hinos e cânticos",
+  "description": "Hinário digital e gestão de ministérios de louvor",
   "start_url": "/cantus-app/",
   "scope": "/cantus-app/",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./public/icons/icon-192.png",
+      "src": "../icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./public/icons/icon-512.png",
+      "src": "../icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
