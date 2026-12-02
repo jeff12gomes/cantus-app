@@ -20,7 +20,7 @@ export function SelahSetLogo({ variant = "compact", className }: SelahSetLogoPro
       <path d="M13 44h31" stroke="var(--green-dark)" strokeWidth="2.8" strokeLinecap="round" />
       <path d="m43 16 6 4-6 4" fill="none" stroke="var(--gold)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       <text x="69" y="43" fill="currentColor" fontFamily="Inter, ui-sans-serif, system-ui, sans-serif" fontSize="31" fontWeight="760" letterSpacing="-1.7">Selah</text>
-      <text x="153" y="43" fill="var(--green-dark)" fontFamily="Inter, ui-sans-serif, system-ui, sans-serif" fontSize="31" fontWeight="760" letterSpacing="-1.7">Set</text>
+      <text x="145" y="43" fill="var(--green-dark)" fontFamily="Inter, ui-sans-serif, system-ui, sans-serif" fontSize="31" fontWeight="760" letterSpacing="-1.7">Set</text>
     </svg>
   );
 }
