@@ -1,4 +1,4 @@
-const CACHE_NAME = "selahset-cache-v2";
+const CACHE_NAME = "selahset-cache-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add("./")));
@@ -26,8 +26,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then((networkResponse) => {
       if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
-        const responseClone = networkResponse.clone();
-        void caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+        const clone = networkResponse.clone();
+        void caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
       }
       return networkResponse;
     }).catch(async () => {
@@ -45,8 +45,8 @@ self.addEventListener("fetch", (event) => {
     if (cached) return cached;
     const networkResponse = await fetch(request);
     if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
-      const responseClone = networkResponse.clone();
-      await cache.put(request, responseClone);
+      const clone = networkResponse.clone();
+      await cache.put(request, clone);
     }
     return networkResponse;
   })());

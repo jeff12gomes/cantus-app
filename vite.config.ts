@@ -8,4 +8,9 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
   },
+  experimental: {
+    renderBuiltUrl(_filename, { hostType }) {
+      return hostType === "html" ? `./${_filename}` : undefined;
+    },
+  },
 });
