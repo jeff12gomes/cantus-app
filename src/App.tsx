@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MainNavigation, type AppSection } from "./components/layout/MainNavigation";
 import { SongEditorModal } from "./components/ministry/SongEditorModal";
 import { SongDetailPage } from "./pages/SongDetailPage";
+import { ServicePlansPage } from "./pages/ministry/ServicePlansPage";
 import { AppModeProvider, useAppMode } from "./contexts/AppModeContext";
 import { songRepository } from "./services/songService";
 import type { Song } from "./types/cantus";
@@ -273,27 +274,19 @@ function App() {
             ))}
           </div>
         </main>
+      ) : section === "repertoire" ? (
+        <ServicePlansPage songs={songs} />
       ) : (
         <main className="page-content placeholder-page">
           <p className="eyebrow">ÁREA DO MINISTÉRIO</p>
-          <h1>{section === "repertoire" ? "Repertório & Cultos" : "Escalas"}</h1>
-          {section === "repertoire" ? (
-            <section className="placeholder-card">
-              <span className="placeholder-icon">▤</span>
-              <h2>Cronograma de culto</h2>
-              <p>Este espaço está preparado para organizar cultos e seus repertórios. A gestão de planos de culto será habilitada na próxima etapa.</p>
-              <div className="placeholder-preview"><strong>Próximas etapas</strong><span>Adicionar cultos · Selecionar músicas e arranjos · Compartilhar repertório</span></div>
-              <button type="button" className="secondary-button" onClick={() => navigate("collection")}>Explorar acervo de músicas</button>
-            </section>
-          ) : (
-            <section className="placeholder-card">
-              <span className="placeholder-icon">♧</span>
-              <h2>Escalas do ministério</h2>
-              <p>O planejamento de equipes e indisponibilidades dos membros será conectado a este espaço na próxima etapa.</p>
-              <div className="placeholder-preview"><strong>Próximas etapas</strong><span>Cadastro de membros · Disponibilidades · Escalas por culto</span></div>
-              <button type="button" className="secondary-button" onClick={() => navigate("repertoire")}>Voltar ao repertório</button>
-            </section>
-          )}
+          <h1>Escalas</h1>
+          <section className="placeholder-card">
+            <span className="placeholder-icon">♧</span>
+            <h2>Escalas do ministério</h2>
+            <p>O planejamento de equipes e indisponibilidades dos membros será conectado a este espaço na próxima etapa.</p>
+            <div className="placeholder-preview"><strong>Próximas etapas</strong><span>Cadastro de membros · Disponibilidades · Escalas por culto</span></div>
+            <button type="button" className="secondary-button" onClick={() => navigate("repertoire")}>Voltar ao repertório</button>
+          </section>
         </main>
       )}
       <footer className="app-footer">CANTUS <span>·</span> Hinário digital</footer>

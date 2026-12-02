@@ -52,13 +52,35 @@ export interface Song extends HymnalSong {
   customizada?: boolean;
 }
 
+export type ServiceItemType = "song" | "moment";
+
+export interface TeamNotes {
+  banda?: string;
+  audio?: string;
+  midia?: string;
+}
+
+export interface ServicePlanItem {
+  id: string;
+  ordem: number;
+  tipo: ServiceItemType;
+  titulo: string;
+  duracaoSegundos: number;
+  songNumero?: number;
+  arrangementId?: string;
+  tomEscolhido?: string;
+  responsavel?: string;
+  notas: TeamNotes;
+}
+
 export interface ServicePlan {
   id: string;
   titulo: string;
   data: string;
-  horario?: string;
-  musicas: Array<{ songNumber: number; arrangementId?: string; ordem: number }>;
-  observacoes?: string;
+  horarioInicio: string;
+  observacoesGerais?: string;
+  itens: ServicePlanItem[];
+  criadoEm: string;
 }
 
 export interface MemberAvailability {

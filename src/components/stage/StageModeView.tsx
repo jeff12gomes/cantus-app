@@ -7,10 +7,27 @@ interface StageModeViewProps {
   chordPro: string;
   originalKey: string;
   onClose: () => void;
+  initialSemitones?: number;
+  previousLabel?: string;
+  nextLabel?: string;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  showSequenceNavigation?: boolean;
 }
 
-export function StageModeView({ title, chordPro, originalKey, onClose }: StageModeViewProps) {
-  const [semitones, setSemitones] = useState(0);
+export function StageModeView({
+  title,
+  chordPro,
+  originalKey,
+  onClose,
+  initialSemitones = 0,
+  previousLabel,
+  nextLabel,
+  onPrevious,
+  onNext,
+  showSequenceNavigation = false,
+}: StageModeViewProps) {
+  const [semitones, setSemitones] = useState(initialSemitones);
   const [fontSize, setFontSize] = useState(30);
   const [speed, setSpeed] = useState(0);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -62,6 +79,17 @@ export function StageModeView({ title, chordPro, originalKey, onClose }: StageMo
       <div className="stage-content" ref={contentRef} style={{ fontSize: `${fontSize}px` }}>
         <ChordProDisplay text={transposed} className="stage-chords" />
       </div>
+      {(showSequenceNavigation || onPrevious || onNext) && (
+        <nav className="stage-sequence-nav" aria-label="Navegação do cronograma">
+          <button type="button" onClick={onPrevious} disabled={!onPrevious}>
+            ← Música Anterior{previousLabel ? ` · ${previousLabel}` : ""}
+          </button>
+          <span>{nextLabel ? `Próxima: ${nextLabel}` : "Fim do repertório"}</span>
+          <button type="button" onClick={onNext} disabled={!onNext}>
+            Próxima Música →
+          </button>
+        </nav>
+      )}
     </section>
   );
 }
