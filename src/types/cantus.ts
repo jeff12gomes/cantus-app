@@ -83,21 +83,45 @@ export interface ServicePlan {
   criadoEm: string;
 }
 
-export interface MemberAvailability {
-  id: string;
-  memberId: string;
-  inicio: string;
-  fim: string;
-  motivo?: string;
-}
+export type MinistryRole =
+  | "Ministro(a)"
+  | "Vocal"
+  | "Violão"
+  | "Guitarra"
+  | "Baixo"
+  | "Bateria"
+  | "Teclado"
+  | "Áudio/Som"
+  | "Mídia/Projeção"
+  | "Outro";
 
 export interface MinistryMember {
   id: string;
   nome: string;
-  email: string;
-  papel: "membro" | "lider" | "admin";
-  instrumentos?: string[];
-  disponibilidades?: MemberAvailability[];
+  telefone?: string;
+  funcoes: MinistryRole[];
+  ativo: boolean;
+  perfil: "lider" | "membro";
+}
+
+export interface MemberUnavailability {
+  id: string;
+  memberId: string;
+  data: string;
+  periodo?: "Dia todo" | "Manhã" | "Noite";
+  motivo?: string;
+}
+
+export type ScheduleStatus = "pendente" | "confirmado" | "recusado";
+
+export interface ServiceScheduleSlot {
+  id: string;
+  servicePlanId: string;
+  memberId: string;
+  funcao: MinistryRole;
+  status: ScheduleStatus;
+  motivoRecusa?: string;
+  atualizadoEm: string;
 }
 
 export interface HymnalData {

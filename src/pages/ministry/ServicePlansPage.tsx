@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { StageModeView } from "../../components/stage/StageModeView";
 import { useAppMode } from "../../contexts/AppModeContext";
+import { scheduleRepository } from "../../services/scheduleService";
 import { servicePlanRepository } from "../../services/servicePlanService";
-import type { ServicePlan, ServicePlanItem, Song } from "../../types/cantus";
+import type { ServicePlan, ServicePlanItem, ServiceScheduleSlot, Song } from "../../types/cantus";
 import { transposeKey } from "../../utils/chordpro";
 import { calculateTimeline } from "../../utils/scheduleTime";
 
 interface ServicePlansPageProps {
   songs: Song[];
+  onManageSchedule: (planId: string) => void;
 }
 
 const MOMENT_OPTIONS = [
@@ -73,7 +75,7 @@ function semitonesBetween(from: string, to: string): number {
   return 0;
 }
 
-export function ServicePlansPage({ songs }: ServicePlansPageProps) {
+export function ServicePlansPage({ songs, onManageSchedule }: ServicePlansPageProps) {
   const { canManage } = useAppMode();
   const [plans, setPlans] = useState<ServicePlan[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -151,6 +153,7 @@ export function ServicePlansPage({ songs }: ServicePlansPageProps) {
         onSave={savePlan}
         onNotice={setNotice}
         notice={notice}
+        onManageSchedule={onManageSchedule}
       />
     );
   }
@@ -312,6 +315,7 @@ export function ServicePlanDetailPage({
   onSave,
   onNotice,
   notice,
+  onManageSchedule,
 }: {
   plan: ServicePlan;
   songs: Song[];
@@ -319,6 +323,7 @@ export function ServicePlanDetailPage({
   onSave: (plan: ServicePlan) => Promise<void>;
   onNotice: (message: string) => void;
   notice: string;
+  onManageSchedule: (planId: string) => void;
 }) {
   const [plan, setPlan] = useState(initialPlan);
   const [teamFilter, setTeamFilter] = useState<TeamFilter>("todos");
@@ -326,6 +331,17 @@ export function ServicePlanDetailPage({
   const [showMomentPicker, setShowMomentPicker] = useState(false);
   const [stageIndex, setStageIndex] = useState<number | null>(null);
   const [generalNotes, setGeneralNotes] = useState(plan.observacoesGerais ?? "");
+  const [scheduleSlots, setScheduleSlots] = useState<ServiceScheduleSlot[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    scheduleRepository.getSchedulesByPlan(plan.id).then((items) => {
+      if (active) setScheduleSlots(items);
+    }).catch((error: unknown) => {
+      console.error("Não foi possível carregar o resumo da escala.", error);
+    });
+    return () => { active = false; };
+  }, [plan.id]);
 
   function persist(next: ServicePlan) {
     setPlan(next);
@@ -424,6 +440,10 @@ export function ServicePlanDetailPage({
         }} /></label>
         <div><small>Duração total</small><strong>{durationLabel(timeline.duracaoTotalMinutos * 60)}</strong></div>
         <div><small>Término previsto</small><strong>{timeline.horarioTotalTermino}</strong></div>
+      </section>
+      <section className="service-schedule-summary">
+        <div><strong>Equipe escalada</strong><span>{scheduleSlots.filter((slot) => slot.status === "confirmado").length} confirmados · {scheduleSlots.filter((slot) => slot.status === "pendente").length} pendentes · {scheduleSlots.filter((slot) => slot.status === "recusado").length} recusados</span></div>
+        <button type="button" className="secondary-button" onClick={() => onManageSchedule(plan.id)}>Gerenciar Escala →</button>
       </section>
       <div className="team-filter-row" role="group" aria-label="Filtrar notas por equipe">
         <span>Visão da equipe</span>

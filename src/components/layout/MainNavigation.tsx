@@ -18,7 +18,7 @@ const MINISTRY_ITEMS: Array<{ id: AppSection; label: string; icon: string }> = [
 ];
 
 export function MainNavigation({ section, onNavigate }: MainNavigationProps) {
-  const { mode, setMode, profile, setProfile } = useAppMode();
+  const { mode, setMode, profile, setProfile, members, activeMember, setActiveMemberId } = useAppMode();
   const items = mode === "public" ? PUBLIC_ITEMS : MINISTRY_ITEMS;
 
   function changeMode(value: string) {
@@ -52,6 +52,19 @@ export function MainNavigation({ section, onNavigate }: MainNavigationProps) {
               <option value="lider">Líder/Admin</option>
             </select>
           </label>
+          {mode === "ministry" && (
+            <label className="header-select-label active-member-select">
+              <span className="sr-only">Quem sou eu agora</span>
+              <select
+                value={activeMember?.id ?? ""}
+                onChange={(event) => setActiveMemberId(event.target.value)}
+                aria-label="Quem sou eu agora (simulação)"
+              >
+                {members.length === 0 && <option value="">Carregando integrantes…</option>}
+                {members.map((member) => <option value={member.id} key={member.id}>{member.nome}</option>)}
+              </select>
+            </label>
+          )}
         </div>
       </header>
       <nav className="main-navigation" aria-label={mode === "public" ? "Navegação pública" : "Navegação do ministério"}>

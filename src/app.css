@@ -2085,3 +2085,866 @@ textarea:focus-visible {
     align-items: flex-start;
   }
 }
+
+.active-member-select select {
+  max-width: 170px;
+}
+
+.service-schedule-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+}
+
+.service-schedule-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.service-schedule-summary strong {
+  font-size: 13px;
+}
+
+.service-schedule-summary span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.service-schedule-summary button {
+  padding: 0 11px;
+  white-space: nowrap;
+}
+
+.schedules-page {
+  max-width: 980px;
+}
+
+.schedules-heading {
+  margin-bottom: 22px;
+}
+
+.schedules-heading h1 {
+  margin: 7px 0;
+  font: 600 clamp(32px, 5vw, 43px)/1.14 Georgia, "Times New Roman", serif;
+  letter-spacing: -.025em;
+}
+
+.schedules-heading p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted);
+}
+
+.schedule-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 5px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.schedule-tabs button {
+  min-height: 43px;
+  flex: 0 0 auto;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--tab-text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.schedule-tabs button.is-active {
+  border-bottom-color: var(--green);
+  color: var(--green-dark);
+}
+
+.schedule-services {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.schedule-plan-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.schedule-plan-card.is-open {
+  border-color: var(--green);
+}
+
+.schedule-plan-header {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.schedule-plan-header > span:first-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.schedule-plan-header strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.schedule-plan-header small,
+.schedule-plan-counts {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.schedule-plan-counts {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.schedule-plan-counts b {
+  color: var(--green-dark);
+  font-size: 19px;
+}
+
+.schedule-plan-content {
+  padding: 13px 15px 15px;
+  border-top: 1px solid var(--line);
+}
+
+.schedule-plan-toolbar,
+.schedule-plan-toolbar > div,
+.team-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.schedule-plan-toolbar {
+  margin-bottom: 9px;
+}
+
+.schedule-plan-toolbar > p,
+.team-panel-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.schedule-plan-toolbar .primary-button,
+.schedule-plan-toolbar .secondary-button,
+.team-panel-heading .primary-button {
+  min-height: 37px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.schedule-role-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.schedule-role-group {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+}
+
+.schedule-role-group h3 {
+  margin: 0 0 7px;
+  color: var(--green-dark);
+  font-size: 12px;
+}
+
+.schedule-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.schedule-slot-person {
+  display: flex;
+  min-width: 80px;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.schedule-slot-person strong {
+  font-size: 12px;
+}
+
+.schedule-slot-person span,
+.schedule-refusal-reason {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.schedule-status {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.schedule-status.pendente {
+  border-color: #eab308;
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.schedule-status.confirmado {
+  border-color: #22c55e;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.schedule-status.recusado {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+:root[data-theme="escuro"] .schedule-status.pendente,
+:root[data-theme="alto-contraste"] .schedule-status.pendente {
+  background: #422006;
+  color: #fde68a;
+}
+
+:root[data-theme="escuro"] .schedule-status.confirmado,
+:root[data-theme="alto-contraste"] .schedule-status.confirmado {
+  background: #052e16;
+  color: #86efac;
+}
+
+:root[data-theme="escuro"] .schedule-status.recusado,
+:root[data-theme="alto-contraste"] .schedule-status.recusado {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
+.schedule-response-actions {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 6px;
+}
+
+.schedule-response-actions button {
+  min-height: 38px;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.schedule-response-actions .schedule-confirm-button {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--accent-text);
+}
+
+.schedule-response-actions .schedule-decline-button {
+  color: var(--error);
+}
+
+.schedule-refusal-reason {
+  flex: 1 0 100%;
+  padding-left: 2px;
+}
+
+.schedule-song-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 11px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--canvas);
+  font-size: 11px;
+}
+
+.schedule-song-summary > span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.availability-panel,
+.team-panel {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+}
+
+.availability-intro h2,
+.team-panel-heading h2 {
+  margin: 0 0 5px;
+  font: 600 21px Georgia, "Times New Roman", serif;
+}
+
+.availability-intro p,
+.team-panel-heading p {
+  color: var(--muted);
+}
+
+.availability-intro p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.availability-controls {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) minmax(160px, 1.3fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.availability-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--control-text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.availability-controls input,
+.availability-controls select,
+.assignment-modal > label select,
+.member-modal select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.availability-shortcuts {
+  margin: 17px 0;
+}
+
+.availability-shortcuts > strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.availability-shortcuts > div {
+  display: flex;
+  overflow-x: auto;
+  gap: 7px;
+  padding-bottom: 5px;
+}
+
+.availability-shortcuts button {
+  display: flex;
+  min-width: 59px;
+  min-height: 67px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.availability-shortcuts button span,
+.availability-shortcuts button small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.availability-shortcuts button strong {
+  font-size: 16px;
+}
+
+.availability-shortcuts button.is-service-day {
+  border-color: var(--green);
+}
+
+.availability-shortcuts button.is-blocked,
+.availability-calendar button.is-blocked {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 14%, var(--paper));
+  color: var(--error);
+}
+
+.availability-calendar {
+  max-width: 430px;
+  margin: 20px auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.availability-calendar > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.availability-calendar > header h3 {
+  margin: 0;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.availability-calendar .icon-button {
+  min-height: 32px;
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.availability-weekday {
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.availability-calendar-empty {
+  min-height: 42px;
+}
+
+.availability-grid button {
+  display: flex;
+  min-width: 0;
+  min-height: 43px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.availability-grid button:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green-pale);
+}
+
+.availability-grid button.is-service-day {
+  border-color: var(--line);
+}
+
+.availability-grid button small {
+  color: var(--green-dark);
+  font-size: 7px;
+}
+
+.availability-grid button:disabled {
+  cursor: not-allowed;
+  opacity: .4;
+}
+
+.availability-list {
+  margin-top: 20px;
+}
+
+.availability-list h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.availability-list > p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.availability-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.availability-list article > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.availability-list article strong {
+  font-size: 12px;
+}
+
+.availability-list article span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.availability-list article button {
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.team-panel-heading {
+  margin-bottom: 14px;
+}
+
+.team-panel-heading h2 {
+  margin-bottom: 4px;
+}
+
+.team-member-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.team-member-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.team-member-card.is-inactive {
+  opacity: .65;
+}
+
+.team-member-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--green-pale);
+  color: var(--green-dark);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.team-member-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.team-member-info h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.team-member-info h3 > span {
+  color: var(--error);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.team-member-info p {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.team-role-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.team-role-tags span {
+  padding: 4px 7px;
+  border-radius: 99px;
+  background: var(--canvas);
+  color: var(--control-text);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.team-member-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.team-member-actions button {
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+.assignment-modal {
+  width: min(100%, 620px);
+}
+
+.assignment-modal .editor-header p:not(.eyebrow) {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.assignment-modal > label {
+  margin: 10px 0;
+}
+
+.assignment-modal .search-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.assignment-modal .search-field input {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.assignment-member-list {
+  max-height: 390px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.assignment-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.assignment-member:last-child {
+  border-bottom: 0;
+}
+
+.assignment-member > div {
+  display: flex;
+  min-width: 100px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assignment-member > div strong {
+  font-size: 12px;
+}
+
+.assignment-member > div span,
+.assignment-already,
+.assignment-role-warning {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.assignment-member > button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 10px;
+}
+
+.assignment-member.is-unavailable {
+  background: color-mix(in srgb, var(--error) 5%, var(--paper));
+}
+
+.unavailable-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  color: var(--error);
+  font-size: 10px;
+  text-align: right;
+}
+
+.unavailable-warning span {
+  color: var(--muted);
+}
+
+.member-modal {
+  width: min(100%, 560px);
+}
+
+.member-modal > label {
+  margin: 10px 0;
+}
+
+.member-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 14px 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.member-role-options legend {
+  padding: 0 5px;
+  color: var(--control-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-role-options label,
+.member-active-toggle {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 7px !important;
+  color: var(--control-text);
+  font-size: 11px !important;
+}
+
+.member-role-options input,
+.member-active-toggle input {
+  accent-color: var(--green);
+}
+
+.member-active-toggle {
+  margin: 10px 0;
+}
+
+@media (max-width: 700px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .app-header-actions {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .header-select-label {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .header-select-label select {
+    width: 100%;
+    max-width: none;
+    padding: 0 17px 0 7px;
+    font-size: 9px;
+  }
+
+  .active-member-select select {
+    min-height: 32px;
+  }
+
+  .schedule-plan-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .schedule-plan-counts {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .schedule-plan-toolbar,
+  .team-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .schedule-plan-toolbar > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .schedule-role-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .availability-panel,
+  .team-panel {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .service-schedule-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .availability-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-member-card {
+    flex-wrap: wrap;
+  }
+
+  .team-member-actions {
+    width: 100%;
+    padding-left: 51px;
+  }
+
+  .team-member-actions button {
+    flex: 1;
+  }
+
+  .assignment-member {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .unavailable-warning {
+    text-align: left;
+  }
+}
