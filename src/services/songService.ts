@@ -1,7 +1,8 @@
 import hymnalDataUrl from "../../data/hinario.json?url";
 import type { Song, SongArrangement, HymnalData, HymnalSong } from "../types/cantus";
+import { FirebaseSongRepository } from "./firebaseRepositories";
 
-const STORAGE_KEY = "cantus_custom_songs_v2";
+export const SONG_STORAGE_KEY = "cantus_custom_songs_v2";
 
 export interface ISongRepository {
   getAllSongs(): Promise<Song[]>;
@@ -9,6 +10,16 @@ export interface ISongRepository {
   saveSong(song: Song): Promise<Song>;
   saveArrangement(songNumber: number, arrangement: SongArrangement): Promise<Song>;
   deleteArrangement(songNumber: number, arrangementId: string): Promise<Song>;
+}
+
+export function readStoredSongOverrides(): Song[] {
+  const stored = localStorage.getItem(SONG_STORAGE_KEY);
+  if (!stored) return [];
+  const parsed: unknown = JSON.parse(stored);
+  if (!Array.isArray(parsed) || parsed.some((song) => !isSong(song))) {
+    throw new TypeError("Os dados de músicas locais estão em um formato inválido.");
+  }
+  return parsed;
 }
 
 function isSong(value: unknown): value is Song {
@@ -33,17 +44,11 @@ export class LocalStorageSongRepository implements ISongRepository {
   }
 
   private readEdits(): Song[] {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return [];
-    const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed) || parsed.some((song) => !isSong(song))) {
-      throw new TypeError("Os dados de músicas locais estão em um formato inválido.");
-    }
-    return parsed;
+    return readStoredSongOverrides();
   }
 
   private writeEdits(songs: Song[]): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+    localStorage.setItem(SONG_STORAGE_KEY, JSON.stringify(songs));
   }
 
   async getAllSongs(): Promise<Song[]> {
@@ -93,4 +98,5 @@ export class LocalStorageSongRepository implements ISongRepository {
   }
 }
 
-export const songRepository: ISongRepository = new LocalStorageSongRepository();
+export const localSongRepository = new LocalStorageSongRepository();
+export const songRepository: ISongRepository = new FirebaseSongRepository(localSongRepository);

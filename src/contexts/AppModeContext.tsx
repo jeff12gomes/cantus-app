@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { scheduleRepository } from "../services/scheduleService";
 import type { MinistryMember } from "../types/cantus";
+import { useAuth } from "./AuthContext";
 
 export type AppMode = "public" | "ministry";
 export type MinistryProfile = "membro" | "lider";
@@ -31,6 +32,7 @@ function storedValue<T extends string>(key: string, choices: readonly T[], fallb
 }
 
 export function AppModeProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [mode, setModeState] = useState<AppMode>(() =>
     storedValue("cantus_app_mode", ["public", "ministry"], "public")
   );
@@ -68,7 +70,7 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
     refreshMembers().catch((error: unknown) => {
       console.error("Não foi possível carregar os integrantes do ministério.", error);
     });
-  }, []);
+  }, [user?.uid]);
 
   const activeMember = members.find((member) => member.id === activeMemberId);
 

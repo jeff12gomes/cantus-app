@@ -131,6 +131,7 @@
 
 .theme-button,
 .install-app-button,
+.account-button,
 .secondary-button,
 .primary-button,
 .text-button,
@@ -155,6 +156,43 @@
   padding: 0 11px;
   font-size: 12px;
   font-weight: 650;
+}
+
+.account-button {
+  padding: 0 11px;
+  border-color: var(--green);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.connection-banner {
+  width: min(100% - 32px, 1060px);
+  margin: 0 auto 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.connection-banner button {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--green-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.connection-banner-error {
+  border-color: #c76152;
+  color: #a53d32;
 }
 
 .theme-button:hover,
@@ -842,6 +880,49 @@
 
 .install-help ol {
   padding-left: 20px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 13px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.auth-form input {
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.auth-form .primary-button {
+  min-height: 42px;
+}
+
+.auth-form .primary-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.auth-error {
+  margin: 0;
+  color: #a53d32 !important;
+}
+
+.auth-mode-toggle {
+  margin-top: 14px;
 }
 
 .editor-header {

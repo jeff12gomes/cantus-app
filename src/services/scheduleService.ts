@@ -5,10 +5,11 @@ import type {
   ScheduleStatus,
   ServiceScheduleSlot,
 } from "../types/cantus";
+import { FirebaseScheduleRepository } from "./firebaseRepositories";
 
-const MEMBERS_KEY = "cantus_members_v2";
-const UNAVAILABILITY_KEY = "cantus_unavailability_v2";
-const SCHEDULES_KEY = "cantus_schedules_v2";
+export const MEMBERS_STORAGE_KEY = "cantus_members_v2";
+export const UNAVAILABILITY_STORAGE_KEY = "cantus_unavailability_v2";
+export const SCHEDULES_STORAGE_KEY = "cantus_schedules_v2";
 export const MINISTRY_ROLES: MinistryRole[] = [
   "Ministro(a)", "Vocal", "Violão", "Guitarra", "Baixo",
   "Bateria", "Teclado", "Áudio/Som", "Mídia/Projeção", "Outro",
@@ -56,6 +57,28 @@ function isSchedule(value: unknown): value is ServiceScheduleSlot {
     (item.motivoRecusa === undefined || typeof item.motivoRecusa === "string");
 }
 
+export function readStoredScheduleData(): {
+  members: MinistryMember[];
+  unavailabilities: MemberUnavailability[];
+  schedules: ServiceScheduleSlot[];
+} {
+  return {
+    members: readStoredValues(MEMBERS_STORAGE_KEY, isMember, "integrantes"),
+    unavailabilities: readStoredValues(UNAVAILABILITY_STORAGE_KEY, isUnavailability, "indisponibilidades"),
+    schedules: readStoredValues(SCHEDULES_STORAGE_KEY, isSchedule, "escalas"),
+  };
+}
+
+function readStoredValues<T>(key: string, predicate: (value: unknown) => value is T, label: string): T[] {
+  const stored = localStorage.getItem(key);
+  if (!stored) return [];
+  const parsed: unknown = JSON.parse(stored);
+  if (!Array.isArray(parsed) || parsed.some((value) => !predicate(value))) {
+    throw new TypeError(`Os dados locais de ${label} estão em um formato inválido.`);
+  }
+  return parsed;
+}
+
 function seedMembers(): MinistryMember[] {
   return [
     { id: crypto.randomUUID(), nome: "Ana Martins", telefone: "(11) 99999-1001", funcoes: ["Vocal", "Ministro(a)"], ativo: true, perfil: "lider" },
@@ -69,13 +92,7 @@ function seedMembers(): MinistryMember[] {
 
 export class LocalStorageScheduleRepository implements IScheduleRepository {
   private read<T>(key: string, predicate: (value: unknown) => value is T, label: string): T[] {
-    const stored = localStorage.getItem(key);
-    if (!stored) return [];
-    const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed) || parsed.some((value) => !predicate(value))) {
-      throw new TypeError(`Os dados locais de ${label} estão em um formato inválido.`);
-    }
-    return parsed;
+    return readStoredValues(key, predicate, label);
   }
 
   private write<T>(key: string, values: T[]): void {
@@ -83,9 +100,9 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
   }
 
   async getMembers(): Promise<MinistryMember[]> {
-    if (localStorage.getItem(MEMBERS_KEY) !== null) return this.read(MEMBERS_KEY, isMember, "integrantes");
+    if (localStorage.getItem(MEMBERS_STORAGE_KEY) !== null) return this.read(MEMBERS_STORAGE_KEY, isMember, "integrantes");
     const members = seedMembers();
-    this.write(MEMBERS_KEY, members);
+    this.write(MEMBERS_STORAGE_KEY, members);
     return members;
   }
 
@@ -95,19 +112,19 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
     const index = members.findIndex((item) => item.id === member.id);
     if (index < 0) members.push(member);
     else members[index] = member;
-    this.write(MEMBERS_KEY, members);
+    this.write(MEMBERS_STORAGE_KEY, members);
     return member;
   }
 
   async deleteMember(id: string): Promise<void> {
-    this.write(MEMBERS_KEY, (await this.getMembers()).filter((member) => member.id !== id));
-    this.write(UNAVAILABILITY_KEY, (await this.getUnavailabilities()).filter((item) => item.memberId !== id));
-    this.write(SCHEDULES_KEY, (await this.getAllSchedules()).filter((item) => item.memberId !== id));
+    this.write(MEMBERS_STORAGE_KEY, (await this.getMembers()).filter((member) => member.id !== id));
+    this.write(UNAVAILABILITY_STORAGE_KEY, (await this.getUnavailabilities()).filter((item) => item.memberId !== id));
+    this.write(SCHEDULES_STORAGE_KEY, (await this.getAllSchedules()).filter((item) => item.memberId !== id));
   }
 
   async getUnavailabilities(): Promise<MemberUnavailability[]> {
-    if (localStorage.getItem(UNAVAILABILITY_KEY) !== null) {
-      return this.read(UNAVAILABILITY_KEY, isUnavailability, "indisponibilidades");
+    if (localStorage.getItem(UNAVAILABILITY_STORAGE_KEY) !== null) {
+      return this.read(UNAVAILABILITY_STORAGE_KEY, isUnavailability, "indisponibilidades");
     }
     const members = await this.getMembers();
     const nextSunday = new Date();
@@ -121,7 +138,7 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
       periodo: "Noite" as const,
       motivo: "Viagem (exemplo de bloqueio)",
     }] : [];
-    this.write(UNAVAILABILITY_KEY, seeded);
+    this.write(UNAVAILABILITY_STORAGE_KEY, seeded);
     return seeded;
   }
 
@@ -137,7 +154,7 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
     const records = await this.getUnavailabilities();
     const existing = records.find((item) => item.memberId === memberId && item.data === data && (item.periodo ?? "Dia todo") === periodo);
     if (existing) {
-      this.write(UNAVAILABILITY_KEY, records.filter((item) => item.id !== existing.id));
+      this.write(UNAVAILABILITY_STORAGE_KEY, records.filter((item) => item.id !== existing.id));
       return undefined;
     }
     const record: MemberUnavailability = {
@@ -147,7 +164,7 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
       periodo,
       ...(motivo?.trim() ? { motivo: motivo.trim() } : {}),
     };
-    this.write(UNAVAILABILITY_KEY, [...records, record]);
+    this.write(UNAVAILABILITY_STORAGE_KEY, [...records, record]);
     return record;
   }
 
@@ -160,7 +177,7 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
   }
 
   async getAllSchedules(): Promise<ServiceScheduleSlot[]> {
-    return this.read(SCHEDULES_KEY, isSchedule, "escalas");
+    return this.read(SCHEDULES_STORAGE_KEY, isSchedule, "escalas");
   }
 
   async assignMember(slot: ServiceScheduleSlot): Promise<ServiceScheduleSlot> {
@@ -168,12 +185,12 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
     const schedules = await this.getAllSchedules();
     const duplicate = schedules.find((item) => item.servicePlanId === slot.servicePlanId && item.memberId === slot.memberId && item.funcao === slot.funcao);
     if (duplicate) return duplicate;
-    this.write(SCHEDULES_KEY, [...schedules, slot]);
+    this.write(SCHEDULES_STORAGE_KEY, [...schedules, slot]);
     return slot;
   }
 
   async removeAssignment(slotId: string): Promise<void> {
-    this.write(SCHEDULES_KEY, (await this.getAllSchedules()).filter((slot) => slot.id !== slotId));
+    this.write(SCHEDULES_STORAGE_KEY, (await this.getAllSchedules()).filter((slot) => slot.id !== slotId));
   }
 
   async updateScheduleStatus(slotId: string, status: ScheduleStatus, motivoRecusa?: string): Promise<ServiceScheduleSlot> {
@@ -188,9 +205,11 @@ export class LocalStorageScheduleRepository implements IScheduleRepository {
       ...(status === "recusado" && motivoRecusa?.trim() ? { motivoRecusa: motivoRecusa.trim() } : { motivoRecusa: undefined }),
     };
     schedules[index] = updated;
-    this.write(SCHEDULES_KEY, schedules);
+    this.write(SCHEDULES_STORAGE_KEY, schedules);
     return updated;
   }
 }
 
-export const scheduleRepository: IScheduleRepository = new LocalStorageScheduleRepository();
+export const localScheduleRepository = new LocalStorageScheduleRepository();
+export const scheduleRepository: IScheduleRepository =
+  new FirebaseScheduleRepository(localScheduleRepository);

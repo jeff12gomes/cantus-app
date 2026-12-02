@@ -7,6 +7,8 @@ import { SongDetailPage } from "./pages/SongDetailPage";
 import { ServicePlansPage } from "./pages/ministry/ServicePlansPage";
 import { SchedulesPage } from "./pages/ministry/SchedulesPage";
 import { AppModeProvider, useAppMode } from "./contexts/AppModeContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { AuthModal } from "./components/auth/AuthModal";
 import { songRepository } from "./services/songService";
 import type { Song } from "./types/cantus";
 import "./app.css";
@@ -38,6 +40,14 @@ function readFavorites(): Set<number> {
 
 function App() {
   const { mode, canManage } = useAppMode();
+  const {
+    user,
+    firebaseAvailable,
+    firebaseConfigured,
+    migrationError,
+    signOutUser,
+    retryMigration,
+  } = useAuth();
   const [section, setSection] = useState<AppSection>(mode === "public" ? "songs" : "repertoire");
   const [songs, setSongs] = useState<Song[]>([]);
   const [favorites, setFavorites] = useState<Set<number>>(readFavorites);
@@ -58,9 +68,16 @@ function App() {
   const [message, setMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [serviceSchedulePlanId, setServiceSchedulePlanId] = useState<string | null>(null);
   const [songsLoaded, setSongsLoaded] = useState(false);
   const [splashElapsed, setSplashElapsed] = useState(false);
+
+  useEffect(() => {
+    if (!user && !firebaseAvailable && firebaseConfigured) {
+      setMessage("O Firebase não pôde ser inicializado. O SelahSet continua usando o armazenamento deste dispositivo.");
+    }
+  }, [firebaseAvailable, firebaseConfigured, user]);
 
   useEffect(() => {
     let active = true;
@@ -95,7 +112,7 @@ function App() {
       active = false;
       window.removeEventListener("hashchange", syncSongFromHash);
     };
-  }, []);
+  }, [user?.uid, firebaseAvailable, firebaseConfigured]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setSplashElapsed(true), 800);
@@ -185,7 +202,17 @@ function App() {
     setSongs(updatedSongs);
     setSelectedSong(saved);
     setEditingSong(null);
-    setMessage("Música e arranjo salvos neste dispositivo.");
+    setMessage(user ? "Música e arranjo sincronizados com sua conta." : "Música e arranjo salvos neste dispositivo.");
+  }
+
+  async function signOut() {
+    try {
+      await signOutUser();
+      setMessage("Você saiu da conta. Seus dados locais continuam disponíveis neste dispositivo.");
+    } catch (error) {
+      console.error("Não foi possível sair da conta do SelahSet.", error);
+      setMessage("Não foi possível sair da conta. Tente novamente.");
+    }
   }
 
   function createSong() {
@@ -238,8 +265,24 @@ function App() {
         <button type="button" className="theme-button" onClick={cycleTheme} aria-label={`Tema ${THEME_LABEL[theme]}, alterar tema`}>
           ◐ <span>{THEME_LABEL[theme]}</span>
         </button>
+        {firebaseAvailable && (user
+          ? <button type="button" className="account-button" onClick={() => void signOut()}>{user.email ?? "Conta"} · Sair</button>
+          : <button type="button" className="account-button" onClick={() => setShowAuthModal(true)}>Entrar / criar conta</button>)}
         {(installPrompt || showInstallHelp) && <button type="button" className="install-app-button" onClick={() => void installApp()}>↓ Instalar App</button>}
       </div>
+      {(!firebaseConfigured || !firebaseAvailable || (!user && firebaseAvailable)) && (
+        <div className="connection-banner" role="status">
+          {user ? "Modo local/offline: seus dados ficam neste dispositivo." : "Modo local: seus dados ficam neste dispositivo."}
+          {firebaseConfigured && !firebaseAvailable && " Não foi possível inicializar o Firebase."}
+          {firebaseAvailable && !user && <> <button type="button" onClick={() => setShowAuthModal(true)}>Entrar para sincronizar</button></>}
+        </div>
+      )}
+      {migrationError && (
+        <div className="connection-banner connection-banner-error" role="alert">
+          {migrationError}
+          <button type="button" onClick={() => void retryMigration().catch(() => undefined)}>Tentar novamente</button>
+        </div>
+      )}
       {message && <div className="app-message" role="status">{message}<button type="button" onClick={() => setMessage("")} aria-label="Fechar mensagem">×</button></div>}
 
       {selectedSong ? (
@@ -301,6 +344,7 @@ function App() {
       )}
       <footer className="app-footer">SelahSet <span>·</span> Hinário digital</footer>
       {editingSong && canManage && <SongEditorModal song={editingSong} onClose={() => setEditingSong(null)} onSave={saveSong} />}
+      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
       {showInstallHelp && !installPrompt && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setShowInstallHelp(false);
@@ -325,5 +369,19 @@ function App() {
 }
 
 export default function AppRoot() {
-  return <AppModeProvider><App /></AppModeProvider>;
+  return (
+    <AuthProvider>
+      <AuthenticatedApp />
+    </AuthProvider>
+  );
+}
+
+function AuthenticatedApp() {
+  const { authReady, user } = useAuth();
+  if (!authReady) return <SplashScreen />;
+  return (
+    <AppModeProvider key={user?.uid ?? "local"}>
+      <App key={user?.uid ?? "local"} />
+    </AppModeProvider>
+  );
 }

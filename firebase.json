@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "selahset-database",
+    "rules": "firestore.rules"
+  }
+}
